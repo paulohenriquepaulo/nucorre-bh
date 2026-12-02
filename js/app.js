@@ -23,6 +23,7 @@ import {
   downloadBlob,
 } from './certificate.js';
 import { openPhotoEditor } from './photo-editor.js';
+import { pickPhrase } from './phrases.js';
 
 const app = document.getElementById('app');
 
@@ -228,7 +229,8 @@ function renderStatsPanel(stats) {
         <li><span>Dias restantes</span><strong>${stats.daysRemaining}</strong></li>
         <li><span>Km restantes</span><strong>${stats.kmRemaining.toFixed(1)}</strong></li>
         <li><span>Média diária feita</span><strong>${stats.avgDailyDone.toFixed(2)} km</strong></li>
-        <li><span>Média necessária</span><strong>${stats.avgDailyNeeded.toFixed(2)} km</strong></li>
+        <li><span>Média necessária</span><strong>${stats.avgDailyNeeded.toFixed(2)} km/dia</strong></li>
+        <li><span>Média semanal necessária</span><strong>${stats.weeklyKmNeeded.toFixed(1)} km</strong></li>
         <li><span>Projeção final</span><strong>${stats.projection.toFixed(1)} km</strong></li>
       </ul>
       <p class="classification classification--${cls}">${stats.classification}</p>
@@ -295,6 +297,7 @@ function renderChallenge(challenge) {
           <button type="button" class="btn btn-primary" data-action="save">${state.saving ? 'Salvando…' : 'Salvar informações'}</button>
           <button type="button" class="btn btn-secondary" data-action="update">Atualizar dados</button>
           <button type="button" class="btn btn-accent" data-action="generate">Gerar arte</button>
+          <button type="button" class="btn btn-secondary" data-action="report">Gerar relatório</button>
         </div>
         <button type="button" class="btn btn-danger-ghost" data-action="delete">Excluir cadastro deste desafio</button>
       </form>
@@ -369,6 +372,9 @@ function bindEvents() {
     app.querySelector('[data-action="generate"]')?.addEventListener('click', () =>
       runGenerate(cid)
     );
+    app.querySelector('[data-action="report"]')?.addEventListener('click', () =>
+      openReport(cid)
+    );
     app.querySelector('[data-action="delete"]')?.addEventListener('click', () =>
       runDelete(cid)
     );
@@ -424,6 +430,93 @@ async function runDelete(challengeId) {
   };
   toast('Cadastro excluído.');
   render();
+}
+
+function firstNameOf(fullName) {
+  const part = (fullName || '').trim().split(/\s+/)[0];
+  return part || 'Corredor';
+}
+
+function kmBr(value, digits) {
+  return Number(value).toLocaleString('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function reportCopy(nome, stats, phrase) {
+  const done = kmBr(stats.kmDone, 1);
+  const left = kmBr(stats.kmRemaining, 1);
+  const daily = kmBr(stats.avgDailyNeeded, 2);
+  const dailyShort = kmBr(stats.avgDailyNeeded, 1);
+  const week = Math.round(stats.weeklyKmNeeded);
+  const safeName = escapeHtml(nome);
+
+  if (stats.status === 'completed' || stats.kmRemaining <= 0) {
+    return `
+      <p>${safeName}, você já completou os <strong>${stats.totalKm} km</strong>. 🧡</p>
+      <p class="report-phrase">${escapeHtml(phrase)}</p>
+    `;
+  }
+
+  if (stats.status === 'expired') {
+    return `
+      <p>${safeName}, você completou <strong>${done} km</strong> dos <strong>${stats.totalKm} km</strong>. 🧡</p>
+      <p>O prazo encerrou e ainda faltam <strong>${left} km</strong>.</p>
+      <p class="report-phrase">${escapeHtml(phrase)}</p>
+    `;
+  }
+
+  const dias =
+    stats.daysRemaining === 1
+      ? '1 dia restante'
+      : `${stats.daysRemaining} dias restantes`;
+
+  return `
+    <p>${safeName}, você já completou <strong>${done} km</strong> dos <strong>${stats.totalKm} km</strong>. 🧡</p>
+    <p>Para concluir o desafio dentro dos ${dias}, precisa fazer:</p>
+    <ul>
+      <li><strong>${left} km</strong> que faltam.</li>
+      <li><strong>${daily} km</strong> por dia, em média.</li>
+      <li>Aproximadamente <strong>${week} km</strong> por semana.</li>
+    </ul>
+    <p>Ou seja, mantendo uma média de <strong>${dailyShort} km</strong> por dia, ou <strong>${week} km</strong> por semana, você chega aos <strong>${stats.totalKm} km</strong>! 🏃‍♀️🔥</p>
+    <p class="report-phrase">${escapeHtml(phrase)}</p>
+  `;
+}
+
+function openReport(challengeId) {
+  const challenge = getChallengeById(challengeId);
+  if (!challenge) return;
+  if (!form.name.trim() || !form.startDate) {
+    toast('Preencha nome e data de início antes de gerar o relatório.');
+    return;
+  }
+  const stats = getStats();
+  const nome = firstNameOf(form.name);
+  const phrase = pickPhrase(stats.classification);
+  const body = document.getElementById('report-body');
+  const overlay = document.getElementById('report-overlay');
+  if (!body || !overlay) return;
+
+  body.innerHTML = `
+    <p class="report-kicker">${escapeHtml(challenge.name)}</p>
+    <h2 id="report-title" class="visually-hidden">Relatório de ${escapeHtml(nome)}</h2>
+    <div class="report-copy">
+      ${reportCopy(nome, stats, phrase)}
+    </div>
+  `;
+
+  overlay.classList.add('report--open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('photo-editor-active');
+}
+
+function closeReport() {
+  const overlay = document.getElementById('report-overlay');
+  overlay?.classList.remove('report--open');
+  overlay?.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('photo-editor-active');
 }
 
 async function runGenerate(challengeId) {
@@ -489,6 +582,10 @@ async function render() {
 
 window.addEventListener('hashchange', () => render());
 window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('report-close')?.addEventListener('click', closeReport);
+  document.getElementById('report-overlay')?.addEventListener('click', (e) => {
+    if (e.target.id === 'report-overlay') closeReport();
+  });
   if (!window.location.hash) navigate('#/home');
   render();
 });

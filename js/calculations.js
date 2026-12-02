@@ -60,6 +60,7 @@ export function computeStats({ startDate, km }, now = new Date()) {
     daysRemaining: totalDays,
     avgDailyDone: 0,
     avgDailyNeeded: totalKm / totalDays,
+    weeklyKmNeeded: (totalKm / totalDays) * 7,
     projection: 0,
     classification: 'NA MÉDIA',
     status: 'not_started',
@@ -129,6 +130,8 @@ export function computeStats({ startDate, km }, now = new Date()) {
     daysRemaining,
     avgDailyDone,
     avgDailyNeeded,
+    weeklyKmNeeded:
+      daysRemaining > 0 && !goalReached ? avgDailyNeeded * 7 : 0,
     projection,
     classification: classify(kmDone, expectedKm, daysElapsed),
     status,

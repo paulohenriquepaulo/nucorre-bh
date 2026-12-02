@@ -1,6 +1,6 @@
-# NUCORRE BH — Desafios Virtuais de Corrida
+# NUCORRE BH â€” Desafios Virtuais de Corrida
 
-Sistema web estático para acompanhar quatro desafios virtuais de 150 km em 75 dias, com armazenamento local (IndexedDB), cálculos automáticos de progresso e geração de artes em PNG (1080×1920) via Canvas API.
+Sistema web estÃ¡tico para acompanhar quatro desafios virtuais de 150 km em 75 dias, com armazenamento local (IndexedDB), cÃ¡lculos automÃ¡ticos de progresso e geraÃ§Ã£o de artes em PNG (1080Ã—1920) via Canvas API.
 
 Funciona inteiramente no navegador, sem backend, login ou banco externo. Ideal para **GitHub Pages**.
 
@@ -10,12 +10,12 @@ Funciona inteiramente no navegador, sem backend, login ou banco externo. Ideal p
 index.html
 css/
 js/
-  app.js              — interface e fluxo
-  challenge-config.js — regras e caminhos dos desafios
-  calculations.js     — métricas e classificação
-  certificate.js      — composição Canvas
-  database.js         — IndexedDB
-  storage.js          — preferências simples (localStorage)
+  app.js              â€” interface e fluxo
+  challenge-config.js â€” regras e caminhos dos desafios
+  calculations.js     â€” mÃ©tricas e classificaÃ§Ã£o
+  certificate.js      â€” composiÃ§Ã£o Canvas
+  database.js         â€” IndexedDB
+  storage.js          â€” preferÃªncias simples (localStorage)
 assets/
   logo.png
   desafios/
@@ -26,7 +26,7 @@ assets/
 
 ## Executar localmente
 
-Módulos ES (`type="module"`) exigem servidor HTTP (não abra o `index.html` direto pelo disco).
+MÃ³dulos ES (`type="module"`) exigem servidor HTTP (nÃ£o abra o `index.html` direto pelo disco).
 
 ```bash
 # Python 3
@@ -40,7 +40,7 @@ Acesse: `http://localhost:8080`
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório e envie este projeto.
+1. Crie um repositÃ³rio e envie este projeto.
 2. Em **Settings ? Pages**, escolha a branch `main` e a pasta `/ (root)`.
 3. Se o site ficar em `https://usuario.github.io/nome-repo/` (subpasta), descomente a tag `<base>` no `index.html`:
 
@@ -53,27 +53,27 @@ Acesse: `http://localhost:8080`
 ## Atualizar artes e medalhas
 
 1. Coloque os arquivos em `assets/desafios/desafio-N/`:
-   - `arte.png` ou `arte.jpg` — (opcional/reservado; a arte gerada **não** usa cartaz — só fundo NUCORRE + logo + medalha)
-   - `medalha.png` — medalha sem deformar
-   - `cover.svg` ou imagem — capa do card na tela inicial
+   - `arte.png` ou `arte.jpg` â€” (opcional/reservado; a arte gerada **nÃ£o** usa cartaz â€” sÃ³ fundo NUCORRE + logo + medalha)
+   - `medalha.png` â€” medalha sem deformar
+   - `cover.svg` ou imagem â€” capa do card na tela inicial
 2. Ajuste os caminhos em `js/challenge-config.js` se os nomes forem diferentes.
-3. Para o layout da arte, edite posições em `js/certificate.js` (`LAYOUTS` e `certificateLayout` por desafio).
+3. Para o layout da arte, edite posiÃ§Ãµes em `js/certificate.js` (`LAYOUTS` e `certificateLayout` por desafio).
 
-**Desafio 1 (Praça da Estação)** já usa as imagens originais enviadas (cartaz, medalha e logo). Os desafios 2–4 usam capas SVG e medalha provisória — substitua quando tiver os arquivos finais.
+**Desafio 1 (PraÃ§a da EstaÃ§Ã£o)** jÃ¡ usa as imagens originais enviadas (cartaz, medalha e logo). Os desafios 2â€“4 usam capas SVG e medalha provisÃ³ria â€” substitua quando tiver os arquivos finais.
 
-## Manutenção
+## ManutenÃ§Ã£o
 
 | Tarefa | Arquivo |
 |--------|---------|
 | Meta / prazo fixos | `js/challenge-config.js` (`CHALLENGE_RULES`) |
-| Tolerância da classificação | `js/calculations.js` (`TOLERANCE`) |
+| TolerÃ¢ncia da classificaÃ§Ã£o | `js/calculations.js` (`TOLERANCE`) |
 | Novo desafio | pasta em `assets/` + entrada em `CHALLENGES` |
-| Banco local | `js/database.js` (alterar versão do DB se mudar o schema) |
+| Banco local | `js/database.js` (alterar versÃ£o do DB se mudar o schema) |
 
 ## Privacidade
 
-Nome, datas, quilometragem e foto ficam **somente no dispositivo** do participante (IndexedDB). Nada é enviado à internet.
+Nome, datas, quilometragem e foto ficam **somente no dispositivo** do participante (IndexedDB). Nada Ã© enviado Ã  internet.
 
-## Licença de imagens
+## LicenÃ§a de imagens
 
-Artes, medalhas e logo são propriedade do NUCORRE BH. Use apenas neste projeto autorizado.
+Artes, medalhas e logo sÃ£o propriedade do NUCORRE BH. Use apenas neste projeto autorizado.

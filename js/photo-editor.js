@@ -13,7 +13,7 @@ function loadImageFromFile(file) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Não foi possível ler a imagem.'));
+      reject(new Error('NÃ£o foi possÃ­vel ler a imagem.'));
     };
     img.src = url;
   });
