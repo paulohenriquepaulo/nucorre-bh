@@ -148,8 +148,32 @@ function drawInfoPanel(ctx, {
   ty += line;
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   ctx.font = '600 35px Montserrat, sans-serif';
+
+  const kmToday = Number(stats.kmToday) || 0;
+  let plusLabel = '';
+  let plusWidth = 0;
+  if (kmToday > 0) {
+    const plus = Number.isInteger(kmToday)
+      ? String(kmToday)
+      : kmToday.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    plusLabel = `+${plus}km`;
+    ctx.font = 'bold 40px Montserrat, sans-serif';
+    plusWidth = ctx.measureText(plusLabel).width;
+    ctx.font = '600 35px Montserrat, sans-serif';
+  }
+
+  const kmLine = `${stats.kmDone.toFixed(1)} km de ${stats.totalKm} km`;
+  const kmMax = plusLabel ? Math.max(120, innerW - plusWidth - 24) : innerW;
+  ctx.fillText(kmLine, px, ty, kmMax);
+  if (plusLabel) {
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 40px Montserrat, sans-serif';
+    ctx.fillText(plusLabel, px + innerW - plusWidth, ty);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = '600 35px Montserrat, sans-serif';
+  }
+
   const rows = [
-    `${stats.kmDone.toFixed(1)} km de ${stats.totalKm} km`,
     `${stats.percent.toFixed(1)}% concluído`,
     `${stats.kmRemaining.toFixed(1)} km restantes`,
     stats.daysRemaining > 0
@@ -157,11 +181,11 @@ function drawInfoPanel(ctx, {
       : 'Prazo encerrado',
   ];
   for (const row of rows) {
-    ctx.fillText(row, px, ty, innerW);
     ty += line - 6;
+    ctx.fillText(row, px, ty, innerW);
   }
 
-  ty += 10;
+  ty += line;
   const classColors = {
     'ABAIXO DA MÉDIA': '#ff6b6b',
     'NA MÉDIA': '#ffd43b',

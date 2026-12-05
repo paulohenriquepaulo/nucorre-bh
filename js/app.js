@@ -39,6 +39,7 @@ let form = {
   name: '',
   startDate: '',
   km: '',
+  kmToday: '',
   photoBlob: null,
   photoPreview: null,
 };
@@ -69,6 +70,7 @@ async function initFormFromDb(challengeId) {
       name: '',
       startDate: '',
       km: '',
+      kmToday: '',
       photoBlob: null,
       photoPreview: null,
     };
@@ -78,6 +80,7 @@ async function initFormFromDb(challengeId) {
     name: record.name || '',
     startDate: record.startDate || '',
     km: record.km != null ? String(record.km) : '',
+    kmToday: record.kmToday != null ? String(record.kmToday) : '',
     photoBlob: record.photo || null,
     photoPreview: null,
   };
@@ -113,6 +116,7 @@ async function persist(challengeId, silent = false) {
       startDate: form.startDate,
       endDate,
       km: clampKm(form.km),
+      kmToday: clampKm(form.kmToday),
       photo: form.photoBlob,
     });
     if (!silent) toast('Informações salvas neste dispositivo.');
@@ -279,6 +283,11 @@ function renderChallenge(challenge) {
           <span>Quilômetros já percorridos</span>
           <input type="number" name="km" min="0" step="0.1" inputmode="decimal" value="${escapeHtml(form.km)}" />
         </label>
+        <label class="field">
+          <span>Quilômetros corridos hoje</span>
+          <input type="number" name="kmToday" min="0" step="0.1" inputmode="decimal" value="${escapeHtml(form.kmToday || '')}" placeholder="Ex.: 5" />
+          <p class="hint">Aparece na arte como +5km. O total acima continua sendo a soma do desafio.</p>
+        </label>
         <div class="field">
           <span>Foto do participante</span>
           ${photoBlock}
@@ -354,6 +363,12 @@ function bindEvents() {
       scheduleAutoSave(cid);
       updateStatsOnly();
     });
+    formEl.querySelector('[name="kmToday"]')?.addEventListener('input', (e) => {
+      const v = e.target.value;
+      if (v !== '' && Number(v) < 0) e.target.value = '0';
+      form.kmToday = e.target.value;
+      scheduleAutoSave(cid);
+    });
     formEl.querySelector('[name="photo"]')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (file) onPhotoFile(file, cid);
@@ -425,6 +440,7 @@ async function runDelete(challengeId) {
     name: '',
     startDate: '',
     km: '',
+    kmToday: '',
     photoBlob: null,
     photoPreview: null,
   };
@@ -527,7 +543,7 @@ async function runGenerate(challengeId) {
     return;
   }
   await persist(challengeId, true);
-  const stats = getStats();
+  const stats = { ...getStats(), kmToday: clampKm(form.kmToday) };
   toast('Gerando arte…');
   try {
     const canvas = await generateCertificate({
