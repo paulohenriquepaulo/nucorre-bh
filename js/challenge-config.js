@@ -61,18 +61,6 @@ export const CHALLENGES = [
     },
     certificateLayout: 'default',
   },
-  {
-    id: 'desafio-4',
-    number: 4,
-    name: 'Mercado Central',
-    subtitle: 'Pontos Turísticos BH',
-    cover: 'assets/desafios/desafio-4/cover.svg',
-    arte: 'assets/desafios/desafio-4/arte.svg',
-    medalha: 'assets/desafios/desafio-4/medalha.png',
-    accent: '#ff7b00',
-    theme: { bg: '#0a0a0a', orange: '#ff7b00', white: '#ffffff' },
-    certificateLayout: 'default',
-  },
 ];
 
 export const LOGO_PATH = 'assets/logo.png';
