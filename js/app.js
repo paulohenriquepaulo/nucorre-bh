@@ -211,7 +211,7 @@ function renderHome() {
 
   return `
     <header class="hero">
-      <img class="hero__logo" src="${resolveAsset(LOGO_PATH)}" alt="NUCORRE BH" />
+      <img class="hero__logo" src="${resolveAsset('assets/logo-home.png')}" alt="NUCORRE BH" />
       <h1>Desafios Virtuais de Corrida</h1>
       <p>Escolha um desafio, acompanhe seu progresso e gere artes para compartilhar.</p>
     </header>
